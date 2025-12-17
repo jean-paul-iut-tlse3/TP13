@@ -44,8 +44,10 @@ class PileCD (val capacite : Int){
     fun depile(): CompactDisc? {
         require(this.prochain!=0) { "Aucun CD dans la pile."}
         this.prochain--
-        return this.elements[this.prochain]
-
+        val dernier = this.elements[this.prochain]
+        // On pense à nettoyer
+        this.elements[this.prochain]=null
+        return dernier
     }
 
     /**
@@ -60,10 +62,9 @@ class PileCD (val capacite : Int){
      *
      */
     fun vide() {
+        // On nettoie ce qui reste
+        for (i in 0 until this.prochain) this.elements[i]=null
         this.prochain = 0
-        // Inutile et coûteux
-        // for (i in 0 until capacite) elements[i]=null
-        //
     }
 
 
