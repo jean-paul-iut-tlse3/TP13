@@ -1,14 +1,14 @@
-package tp13.activite.cd.withArray
+// package tp13.activite.cd.witharray
+
 
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import tp13.activite.cd.CompactDisc
-import kotlin.io.print
 
 
 class FileCDTest {
-    val TAILLE_FILE = 3
+    val TAILLE_FILE = 100
     val cd1 = CompactDisc(
         "Bob Dylan",
         "The Freewheelin'Bob Dylan",
@@ -38,18 +38,48 @@ class FileCDTest {
         // expect : une nouvelle file est vide
         assertTrue(file.estVide())
         assertEquals(0, file.taille())
-        assertThrows<IllegalArgumentException> {
+        assertThrows<IllegalStateException> {
             file.tete()
         }
-        assertThrows<IllegalArgumentException> {
+        assertThrows<IllegalStateException> {
             file.queue()
         }
     }
 
     @Test
+    fun `file est pleine`() {
+        // given une nouvelle pile
+        val file = FileCD(1)
+        // expect : une nouvelle file est vide
+        assertTrue(file.estVide())
+        assertEquals(0, file.taille())
+        assertThrows<IllegalStateException> {
+            file.tete()
+        }
+        assertThrows<IllegalStateException> {
+            file.queue()
+        }
+        file.enfile(cd1)
+        // then
+        assertFalse(file.estVide())
+        assertEquals(1, file.taille())
+        assertEquals(cd1, file.tete())
+        assertEquals(cd1, file.queue())
+        assertTrue(file.estPleine())
+        // when on emfile une fois de plus
+        println(
+            assertThrows<IllegalStateException> {
+                file.enfile(cd3)
+            }.message,
+        )
+
+        println("Test file est pleine : SUCCESS")
+    }
+
+    @Test
     fun `test enfilage`() {
         // given une nouvelle pile
-        val file = FileCD(3)
+        val file = FileCD()
         // when on emfile un cd
         file.enfile(cd1)
         // then
@@ -68,10 +98,46 @@ class FileCDTest {
         assertEquals(cd1, file.tete())
         assertEquals(cd3, file.queue())
         // when on emfile une fois de plus
-        val exception = assertThrows<IllegalArgumentException> {
-            file.enfile(cd3)
-        }
-        print(exception.message)
+        println(
+            assertThrows<IllegalStateException> {
+                file.enfile(cd3)
+            }.message,
+        )
+
+    }
+
+
+    @Test
+    fun `test vidage`() {
+        // given une nouvelle pile
+        val file = FileCD()
+        // when on emfile un cd
+        file.enfile(cd1)
+        // then
+        assertFalse(file.estVide())
+        assertEquals(1, file.taille())
+        assertEquals(cd1, file.tete())
+        assertEquals(cd1, file.queue())
+        // when on emfile une fois de plus
+        file.enfile(cd2)
+        assertEquals(2, file.taille())
+        assertEquals(cd1, file.tete())
+        assertEquals(cd2, file.queue())
+        // when on emfile une fois de plus
+        file.vide()
+        assertEquals(0, file.taille())
+        file.enfile(cd3)
+        assertEquals(1, file.taille())
+        assertEquals(cd3, file.tete())
+        assertEquals(cd3, file.queue())
+        file.enfile(cd2)
+        file.enfile(cd2)// when on emfile une fois de plus
+        println(
+            assertThrows<IllegalStateException> {
+                file.enfile(cd3)
+            }.message,
+        )
+
     }
 
     @Test
@@ -103,13 +169,26 @@ class FileCDTest {
         assertTrue(file.estVide())
         assertEquals(0, file.taille())
         assertEquals(cd3, res)
-       var exception = assertThrows<IllegalArgumentException> {
+        file.enfile(cd2)
+        file.enfile(cd3)
+        file.enfile(cd2)
+        file.enfile(cd3)
+        res = file.desenfile()
+        res = file.desenfile()
+        file.enfile(cd2)
+        file.enfile(cd3)
+        res = file.desenfile()
+        res = file.desenfile()
+        res = file.desenfile()
+        res = file.desenfile()
+
+        var exception = assertThrows<IllegalStateException> {
             file.tete()
         }
         print ("Déclenchement volontaire de : " )
         println(exception.message)
 
-       exception=assertThrows<IllegalArgumentException> {
+       exception=assertThrows<IllegalStateException> {
             file.queue()
         }
         print ("Déclenchement volontaire de : " )
@@ -120,7 +199,7 @@ class FileCDTest {
     @Test
     fun `test désenfilage sur file vide`() {
         val file = FileCD(TAILLE_FILE)
-        assertThrows<IllegalArgumentException> {
+        assertThrows<IllegalStateException> {
             file.desenfile()
         }
     }
@@ -135,10 +214,10 @@ class FileCDTest {
         // expect : une nouvelle file est vide
         assertTrue(file.estVide())
         assertEquals(0, file.taille())
-        assertThrows<IllegalArgumentException> {
+        assertThrows<IllegalStateException> {
             file.tete()
         }
-        assertThrows<IllegalArgumentException> {
+        assertThrows<IllegalStateException> {
             file.queue()
         }
     }
@@ -156,10 +235,10 @@ class FileCDTest {
         // expect : une nouvelle file est vide
         assertTrue(file.estVide())
         assertEquals(0, file.taille())
-        assertThrows<IllegalArgumentException> {
+        assertThrows<IllegalStateException> {
             file.tete()
         }
-        assertThrows<IllegalArgumentException> {
+        assertThrows<IllegalStateException> {
             file.queue()
         }
     }
